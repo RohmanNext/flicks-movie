@@ -2,7 +2,7 @@
 
 Aplikasi streaming dan manajemen katalog film berbasis monorepo dengan **Next.js (App Router)** di `apps/web` serta backend **Express OOP + Prisma** di `apps/api`. Seluruh permintaan `/api/*` dan `/uploads/*` dari frontend diteruskan secara aman melalui proxy rewrite ke backend.
 
-## Struktur Proyek
+## Struktur Proyek 
 
 - `apps/web` — Antarmuka frontend Next.js (tanpa folder `app/api`).
 - `apps/api` — Backend OOP Express dengan lapisan `controllers`, `services`, `routers`, `middlewares`, `utils`, dan skema Prisma.
