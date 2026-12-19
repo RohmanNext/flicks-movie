@@ -1,0 +1,35 @@
+{
+  "name": "finpro-nextjs-express-prisma",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=apps/web",
+    "dev": "node scripts/DevRunner.mjs dev",
+    "start": "node scripts/DevRunner.mjs serve",
+    "serve": "node scripts/DevRunner.mjs serve",
+    "lint": "npm run lint --workspace=apps/api && npm run lint --workspace=apps/web",
+    "test": "npx --yes tsx --tsconfig apps/api/tsconfig.json --test apps/api/src/tests/BackendSecurity.test.ts",
+    "format": "prettier --write \"apps/**/*.{ts,tsx,js,jsx,json,css,md}\"",
+    "prepare": "node -e \"if(require('fs').existsSync('.git'))require('child_process').execSync('npx husky',{stdio:'inherit'})\""
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@types/node": "^22.14.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.21.0",
+    "typescript": "^5.8.2"
+  },
+  "dependencies": {
+    "@paper-design/shaders-react": "0.0.84"
+  }
+}

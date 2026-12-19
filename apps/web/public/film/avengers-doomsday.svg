@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1600" width="1200" height="1600">
+  <defs>
+    <radialGradient id="emeraldNebula" cx="52%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.45" />
+      <stop offset="30%" stop-color="#059669" stop-opacity="0.28" />
+      <stop offset="65%" stop-color="#0f172a" stop-opacity="0.88" />
+      <stop offset="100%" stop-color="#030712" stop-opacity="1" />
+    </radialGradient>
+    <radialGradient id="violetEdge" cx="15%" cy="20%" r="55%">
+      <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#030712" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="chrome" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="38%" stop-color="#cbd5e1" />
+      <stop offset="72%" stop-color="#475569" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <linearGradient id="doomSilver" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="55%" stop-color="#cbd5e1" />
+      <stop offset="100%" stop-color="#475569" />
+    </linearGradient>
+    <linearGradient id="doomEmerald" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="50%" stop-color="#a7f3d0" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <linearGradient id="vignette" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#030712" stop-opacity="0.5" />
+      <stop offset="30%" stop-color="#030712" stop-opacity="0" />
+      <stop offset="68%" stop-color="#030712" stop-opacity="0.6" />
+      <stop offset="100%" stop-color="#030712" stop-opacity="0.98" />
+    </linearGradient>
+    <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="24" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <filter id="crispGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="1600" fill="#030712" />
+  <rect width="1200" height="1600" fill="url(#emeraldNebula)" />
+  <rect width="1200" height="1600" fill="url(#violetEdge)" />
+
+  <!-- Subtle Geometric Multiverse Grid -->
+  <g stroke="#34d399" stroke-opacity="0.1" stroke-width="1.5" fill="none">
+    <circle cx="600" cy="600" r="520" />
+    <circle cx="600" cy="600" r="410" stroke-dasharray="6 14" />
+    <circle cx="600" cy="600" r="300" />
+    <line x1="80" y1="600" x2="1120" y2="600" />
+    <line x1="600" y1="80" x2="600" y2="1120" />
+    <polygon points="600,150 990,825 210,825" />
+    <polygon points="600,1050 990,375 210,375" />
+  </g>
+
+  <!-- Central Metallic Avengers Emblem -->
+  <g transform="translate(600,560)" filter="url(#softGlow)">
+    <circle r="245" fill="#020617" fill-opacity="0.7" stroke="url(#chrome)" stroke-width="20" />
+    <circle r="218" fill="none" stroke="#34d399" stroke-opacity="0.5" stroke-width="3" />
+    <path
+      d="M-32,-260 L48,-260 L195,215 L122,215 L84,84 L-66,84 L-108,215 L-182,215 Z M-40,18 L64,18 L12,-154 Z"
+      fill="url(#chrome)"
+    />
+    <!-- Arrow crossbar -->
+    <polygon points="-115,52 130,52 95,22 155,66 95,110 130,80 -115,80" fill="url(#doomEmerald)" filter="url(#crispGlow)" />
+  </g>
+
+  <!-- Atmospheric Energy Particles -->
+  <g fill="#6ee7b7" opacity="0.6" filter="url(#crispGlow)">
+    <circle cx="290" cy="360" r="3" />
+    <circle cx="890" cy="310" r="4" />
+    <circle cx="230" cy="760" r="3.5" />
+    <circle cx="960" cy="710" r="3" />
+    <circle cx="420" cy="240" r="2.5" />
+    <circle cx="770" cy="880" r="3.5" />
+  </g>
+
+  <rect width="1200" height="1600" fill="url(#vignette)" />
+
+  <!-- Poster Typography -->
+  <g text-anchor="middle" font-family="'Inter', 'Segoe UI', Arial, sans-serif">
+    <rect x="478" y="1010" width="244" height="40" rx="3" fill="#dc2626" />
+    <text x="600" y="1038" fill="#ffffff" font-size="22" font-weight="900" letter-spacing="5">MARVEL STUDIOS</text>
+
+    <text x="600" y="1148" fill="url(#doomSilver)" font-size="116" font-weight="900" letter-spacing="9">AVENGERS</text>
+    <text x="600" y="1256" fill="url(#doomEmerald)" font-size="94" font-weight="900" letter-spacing="16" filter="url(#crispGlow)">DOOMSDAY</text>
+
+    <line x1="290" y1="1308" x2="910" y2="1308" stroke="#334155" stroke-width="2" />
+    <text x="600" y="1364" fill="#94a3b8" font-size="22" font-weight="700" letter-spacing="8">ONLY IN THEATERS  •  2026  •  IMAX</text>
+  </g>
+</svg>

@@ -1,0 +1,9 @@
+.aistudio
+.playwright-cli
+test-results
+bun.lock
+.husky
+.lintstagedrc
+commitlint.config.js
+apps/web/cypress
+apps/web/cypress.config.ts

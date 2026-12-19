@@ -1,0 +1,6 @@
+{
+  "name": "Flicks Movie",
+  "description": "Platform streaming film dan serial dengan Next.js dan Express.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
