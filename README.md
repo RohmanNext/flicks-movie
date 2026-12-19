@@ -8,7 +8,7 @@ Aplikasi streaming dan manajemen katalog film berbasis monorepo dengan **Next.js
 - `apps/api` — Backend OOP Express dengan lapisan `controllers`, `services`, `routers`, `middlewares`, `utils`, dan skema Prisma.
 - `scripts/DevRunner.mjs` — Menjalankan frontend (port `3000`) dan backend (port `8001`) secara bersamaan saat pengembangan lokal.
 
-## Menjalankan Lokal
+## Menjalankan Lokal 
 
 Pastikan **Node.js >= 20** (disarankan Node 22) dan **npm** sudah terpasang.
 
