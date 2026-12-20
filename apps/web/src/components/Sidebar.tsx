@@ -121,7 +121,7 @@ const Sidebar: React.FC = () => {
         {menuItems.map((item) => {
           const isActive =
             pathname === item.path ||
-            pathname.startsWith(item.path + '/');
+            Boolean(pathname?.startsWith(item.path + '/'));
 
           return (
             <Link

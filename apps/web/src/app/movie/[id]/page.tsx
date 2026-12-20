@@ -3,7 +3,8 @@ import { useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 
 export default function MovieRedirectPage() {
-  const { id } = useParams<{ id: string }>();
+  const params = useParams<{ id: string }>();
+  const id = params?.id;
   const router = useRouter();
 
   useEffect(() => {

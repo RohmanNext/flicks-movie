@@ -1,3 +1,5 @@
+const path = require('path');
+
 /** @type {import('next').NextConfig} */
 const configuredBackendUrl = (
   process.env.BACKEND_URL ||
@@ -8,8 +10,45 @@ const configuredBackendUrl = (
 const backendUrl =
   configuredBackendUrl || (process.env.VERCEL ? '' : 'http://127.0.0.1:8001');
 
+const backendExternalPackages = [
+  '@prisma/client',
+  'prisma',
+  'express',
+  'bcryptjs',
+  'jsonwebtoken',
+  'multer',
+  'nodemailer',
+  'handlebars',
+  'helmet',
+  'compression',
+  'cors',
+  'express-rate-limit',
+  'dotenv',
+  '@supabase/supabase-js',
+];
+
 const nextConfig = {
   ...(process.env.VERCEL ? {} : { output: 'standalone' }),
+  outputFileTracingRoot: path.join(__dirname, '../../'),
+  outputFileTracingIncludes: {
+    '/api/[[...path]]': [
+      '../api/prisma/**/*',
+      '../../node_modules/.prisma/client/**/*',
+      '../../node_modules/@prisma/client/**/*',
+    ],
+  },
+  serverExternalPackages: backendExternalPackages,
+  webpack: (config, { isServer }) => {
+    if (isServer) {
+      config.externals = config.externals || [];
+      config.externals.push(
+        Object.fromEntries(
+          backendExternalPackages.map((pkg) => [pkg, `commonjs ${pkg}`]),
+        ),
+      );
+    }
+    return config;
+  },
   allowedDevOrigins: [
     'localhost',
     '127.0.0.1',
@@ -57,16 +96,18 @@ const nextConfig = {
     if (!backendUrl) {
       return [];
     }
-    return [
-      {
-        source: '/api/:path*',
-        destination: `${backendUrl}/api/:path*`,
-      },
-      {
-        source: '/uploads/:path*',
-        destination: `${backendUrl}/uploads/:path*`,
-      },
-    ];
+    return {
+      beforeFiles: [
+        {
+          source: '/api/:path*',
+          destination: `${backendUrl}/api/:path*`,
+        },
+        {
+          source: '/uploads/:path*',
+          destination: `${backendUrl}/uploads/:path*`,
+        },
+      ],
+    };
   },
   async headers() {
     return [

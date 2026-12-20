@@ -26,7 +26,8 @@ import { toast } from 'sonner';
 import { getImageUrl } from '@/lib/utils';
 
 const MovieDetailPage: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
+  const params = useParams<{ id: string }>();
+  const id = params?.id ?? '';
   // const router = useRouter();
   const {
     currentMovie: movie,
