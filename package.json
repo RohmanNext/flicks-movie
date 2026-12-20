@@ -7,7 +7,7 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "npm run build --workspace=apps/web",
+    "build": "npm run build --workspace=apps/api && npm run build --workspace=apps/web",
     "dev": "node scripts/DevRunner.mjs dev",
     "start": "node scripts/DevRunner.mjs serve",
     "serve": "node scripts/DevRunner.mjs serve",

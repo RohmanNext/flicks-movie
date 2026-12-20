@@ -1,4 +1,5 @@
 .aistudio
+public/assets/aistudio
 .playwright-cli
 test-results
 bun.lock
