@@ -1,9 +1,12 @@
 /** @type {import('next').NextConfig} */
+const configuredBackendUrl = (
+  process.env.BACKEND_URL ||
+  process.env.NEXT_PUBLIC_BACKEND_URL ||
+  ''
+).replace(/\/$/, '');
+
 const backendUrl =
-  (process.env.BACKEND_URL || process.env.NEXT_PUBLIC_BACKEND_URL || 'http://127.0.0.1:8001').replace(
-    /\/$/,
-    '',
-  );
+  configuredBackendUrl || (process.env.VERCEL ? '' : 'http://127.0.0.1:8001');
 
 const nextConfig = {
   ...(process.env.VERCEL ? {} : { output: 'standalone' }),
@@ -51,6 +54,9 @@ const nextConfig = {
     ],
   },
   async rewrites() {
+    if (!backendUrl) {
+      return [];
+    }
     return [
       {
         source: '/api/:path*',

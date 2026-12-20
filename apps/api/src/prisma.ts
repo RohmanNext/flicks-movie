@@ -4,6 +4,10 @@ import { MemoryStore } from '@/services/MemoryStore';
 import { SupabaseStore } from '@/services/SupabaseStore';
 import type { DatabaseAdapter } from '@/types/BackendTypes';
 
+const globalForPrisma = globalThis as unknown as {
+  __flicksPrismaClient?: PrismaClient;
+};
+
 export class PrismaManager {
   private readonly adapter: DatabaseAdapter;
   private readonly mode: 'prisma' | 'supabase' | 'empty';
@@ -34,12 +38,15 @@ export class PrismaManager {
   } {
     if (this.hasRealDatabaseUrl()) {
       try {
-        const client = new PrismaClient({
-          log:
-            appConfig.nodeEnv === 'development'
-              ? ['warn', 'error']
-              : ['error'],
-        });
+        const client =
+          globalForPrisma.__flicksPrismaClient ??
+          new PrismaClient({
+            log:
+              appConfig.nodeEnv === 'development'
+                ? ['warn', 'error']
+                : ['error'],
+          });
+        globalForPrisma.__flicksPrismaClient = client;
         return {
           adapter: client as unknown as DatabaseAdapter,
           mode: 'prisma',
