@@ -35,11 +35,29 @@ const Hero: React.FC<HeroProps> = ({ movies }) => {
   const [isHeroVisible, setIsHeroVisible] = useState(true);
 
   const heroRef = useRef<HTMLDivElement>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [loadedTrailer, setLoadedTrailer] = useState<string | null>(null);
+  const [latchedMute, setLatchedMute] = useState(true);
 
   useEffect(() => {
-    const frame = requestAnimationFrame(() => setMounted(true));
+    const frame = requestAnimationFrame(() => {
+      setMounted(true);
+      setLatchedMute(isMuted);
+    });
     return () => cancelAnimationFrame(frame);
   }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || movies.length === 0) return;
+    movies.forEach((item) => {
+      const url = getImageUrl(item.image);
+      if (url) {
+        const preloader = new window.Image();
+        preloader.decoding = 'async';
+        preloader.src = url;
+      }
+    });
+  }, [movies]);
 
   useEffect(() => {
     const currentHero = heroRef.current;
@@ -74,8 +92,18 @@ const Hero: React.FC<HeroProps> = ({ movies }) => {
     const newMuted = !isMuted;
 
     setIsMuted(newMuted);
-
     localStorage.setItem('hero-video-muted', String(newMuted));
+
+    if (iframeRef.current?.contentWindow) {
+      iframeRef.current.contentWindow.postMessage(
+        JSON.stringify({
+          event: 'command',
+          func: newMuted ? 'mute' : 'unMute',
+          args: [],
+        }),
+        '*',
+      );
+    }
   };
 
   const movie = movies[currentIndex];
@@ -146,7 +174,7 @@ const Hero: React.FC<HeroProps> = ({ movies }) => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 1 }}
+          transition={{ duration: 0.4 }}
           drag="x"
           dragConstraints={{
             left: 0,
@@ -156,46 +184,44 @@ const Hero: React.FC<HeroProps> = ({ movies }) => {
           onDragEnd={handleDragEnd}
           className="absolute inset-0 cursor-grab active:cursor-grabbing"
         >
-          {isPreviewMode && movie.trailerId ? (
-            <div className="absolute inset-0 overflow-hidden pointer-events-none">
-              {movie.image && (
-                <img
-                  src={getImageUrl(movie.image)}
-                  alt={movie.title}
-                  loading="eager"
-                  fetchPriority="high"
-                  className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).style.display = 'none';
-                  }}
-                />
-              )}
+          <div className="absolute inset-0 overflow-hidden pointer-events-none">
+            {movie.image ? (
+              <img
+                src={getImageUrl(movie.image)}
+                alt={movie.title}
+                loading="eager"
+                decoding="sync"
+                fetchPriority="high"
+                className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
+                onError={(e) => {
+                  (e.target as HTMLImageElement).style.display = 'none';
+                }}
+              />
+            ) : (
+              <div className="w-full h-full bg-white/5" />
+            )}
+            {movie.trailerId && isHeroVisible && !isModalOpen && (
               <iframe
+                key={movie.trailerId}
+                ref={iframeRef}
                 src={`https://www.youtube.com/embed/${movie.trailerId}?autoplay=1&mute=${
-                  isMuted ? 1 : 0
-                }&controls=0&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&playsinline=1&fs=0&loop=1&playlist=${
+                  latchedMute ? 1 : 0
+                }&controls=0&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&playsinline=1&fs=0&enablejsapi=1&loop=1&playlist=${
                   movie.trailerId
                 }`}
                 title={movie.title}
                 tabIndex={-1}
-                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[max(100%,177.78vh)] h-[max(120%,56.25vw)] min-w-full min-h-[calc(100%+240px)] scale-[1.15] pointer-events-none"
+                loading="eager"
+                onLoad={() => setLoadedTrailer(movie.trailerId)}
+                className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[max(100%,177.78vh)] h-[max(120%,56.25vw)] min-w-full min-h-[calc(100%+240px)] scale-[1.15] pointer-events-none transition-opacity duration-500 ${
+                  isPreviewMode && loadedTrailer === movie.trailerId
+                    ? 'opacity-100'
+                    : 'opacity-0'
+                }`}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               />
-            </div>
-          ) : movie.image ? (
-            <img
-              src={getImageUrl(movie.image)}
-              alt={movie.title}
-              loading="eager"
-              fetchPriority="high"
-              className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
-              onError={(e) => {
-                (e.target as HTMLImageElement).style.display = 'none';
-              }}
-            />
-          ) : (
-            <div className="w-full h-full bg-white/5" />
-          )}
+            )}
+          </div>
         </motion.div>
         </AnimatePresence>
       </div>

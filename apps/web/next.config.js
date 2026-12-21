@@ -32,6 +32,7 @@ const nextConfig = {
   outputFileTracingRoot: path.join(__dirname, '../../'),
   outputFileTracingIncludes: {
     '/api/[[...path]]': [
+      '../api/dist/**/*',
       '../api/prisma/**/*',
       '../../node_modules/.prisma/client/**/*',
       '../../node_modules/@prisma/client/**/*',
@@ -111,6 +112,24 @@ const nextConfig = {
   },
   async headers() {
     return [
+      {
+        source: '/film/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
+      {
+        source: '/img/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
       {
         source: '/(.*)',
         headers: [

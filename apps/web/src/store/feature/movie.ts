@@ -22,8 +22,31 @@ export interface AddMoviePayload {
 
 const getStoredMyList = (): number[] => {
   if (typeof window === 'undefined') return [];
-  const saved = localStorage.getItem('flicks_myList');
-  return saved ? (JSON.parse(saved) as number[]) : [];
+  try {
+    const saved = localStorage.getItem('flicks_myList');
+    return saved ? (JSON.parse(saved) as number[]) : [];
+  } catch {
+    return [];
+  }
+};
+
+const getStoredList = (key: string): Movie[] => {
+  if (typeof window === 'undefined') return [];
+  try {
+    const saved = localStorage.getItem(key);
+    return saved ? (JSON.parse(saved) as Movie[]) : [];
+  } catch {
+    return [];
+  }
+};
+
+const setStoredList = (key: string, items: Movie[]): void => {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(key, JSON.stringify(items));
+  } catch {
+    return;
+  }
 };
 
 interface MovieStore extends MovieState {
@@ -55,6 +78,7 @@ interface MovieStore extends MovieState {
   clearCurrentMovie: () => void;
   recordMovieView: (id: string | number) => Promise<void>;
   getTrending: () => Promise<void>;
+  seedHome: (movies: Movie[], trending: Movie[]) => void;
 }
 
 export const useMovieStore = create<MovieStore>((set, get) => ({
@@ -67,13 +91,38 @@ export const useMovieStore = create<MovieStore>((set, get) => ({
   error: null,
   meta: null,
 
+  seedHome: (movies, trending) => {
+    if (movies.length > 0) {
+      set({ movies });
+      setStoredList('flicks_movies_cache', movies);
+    }
+    if (trending.length > 0) {
+      set({ trending });
+      setStoredList('flicks_trending_cache', trending);
+    }
+  },
+
   getData: async (params) => {
-    set({ loading: true, error: null });
+    const isDefaultQuery = !params || Object.keys(params).length === 0;
+    const cached = isDefaultQuery ? get().movies : [];
+    if (cached.length === 0) {
+      const stored = isDefaultQuery ? getStoredList('flicks_movies_cache') : [];
+      if (stored.length > 0) {
+        set({ movies: stored, error: null });
+      } else {
+        set({ loading: true, error: null });
+      }
+    } else {
+      set({ error: null });
+    }
     try {
       const { data } = await connectApi.get<ApiResponse<Movie[]>>('/movies', {
         params,
       });
       set({ movies: data.data, meta: data.meta ?? null, loading: false });
+      if (isDefaultQuery) {
+        setStoredList('flicks_movies_cache', data.data);
+      }
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Unknown error';
       set({ error: msg, loading: false });
@@ -206,10 +255,17 @@ export const useMovieStore = create<MovieStore>((set, get) => ({
   },
 
   getTrending: async () => {
+    if (get().trending.length === 0) {
+      const stored = getStoredList('flicks_trending_cache');
+      if (stored.length > 0) {
+        set({ trending: stored });
+      }
+    }
     try {
       const { data } =
         await connectApi.get<ApiResponse<Movie[]>>('/movies/trending');
       set({ trending: data.data });
+      setStoredList('flicks_trending_cache', data.data);
     } catch (err) {
       console.error('Fetch trending error:', err);
     }

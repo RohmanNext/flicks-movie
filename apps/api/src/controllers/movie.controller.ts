@@ -12,6 +12,11 @@ import type { DatabaseAdapter, MovieRecord } from '@/types/BackendTypes';
 export class MovieController {
   private readonly db: DatabaseAdapter;
   private readonly service: MovieService;
+  private readonly dataCache = new Map<
+    string,
+    { expiresAt: number; payload: unknown }
+  >();
+  private readonly cacheTtl = 60_000;
 
   constructor(
     db: DatabaseAdapter = prisma,
@@ -19,6 +24,27 @@ export class MovieController {
   ) {
     this.db = db;
     this.service = service;
+  }
+
+  private readCache<T>(key: string): T | null {
+    const entry = this.dataCache.get(key);
+    if (!entry) return null;
+    if (Date.now() > entry.expiresAt) {
+      this.dataCache.delete(key);
+      return null;
+    }
+    return entry.payload as T;
+  }
+
+  private writeCache(key: string, payload: unknown): void {
+    this.dataCache.set(key, {
+      expiresAt: Date.now() + this.cacheTtl,
+      payload,
+    });
+  }
+
+  private clearCache(): void {
+    this.dataCache.clear();
   }
 
   private sanitizeSafeUrl(
@@ -51,9 +77,25 @@ export class MovieController {
 
   public async getMovies(req: Request, res: Response): Promise<Response> {
     try {
+      const cacheKey = `movies:${req.originalUrl}`;
+      const cached = this.readCache<{
+        movies: MovieRecord[];
+        meta: unknown;
+      }>(cacheKey);
+      res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=300');
+      if (cached) {
+        return res.status(200).send({
+          success: true,
+          data: cached.movies,
+          meta: cached.meta,
+          message: 'success',
+        });
+      }
+
       const { movies, meta } = await this.service.getMovies(
         req.query as MovieQueryInput,
       );
+      this.writeCache(cacheKey, { movies, meta });
 
       return res.status(200).send({
         success: true,
@@ -82,6 +124,19 @@ export class MovieController {
           .send({ success: false, message: 'Invalid movie ID' });
       }
 
+      const cacheKey = `movie:${movieId}`;
+      const cached = this.readCache<MovieRecord & { related: MovieRecord[] }>(
+        cacheKey,
+      );
+      res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=300');
+      if (cached) {
+        return res.status(200).send({
+          success: true,
+          data: cached,
+          message: 'success',
+        });
+      }
+
       const movie = await this.db.movie.findUnique({
         where: { id: movieId },
         include: { genre: true },
@@ -106,9 +161,12 @@ export class MovieController {
         });
       }
 
+      const payload = { ...movie, related };
+      this.writeCache(cacheKey, payload);
+
       return res.status(200).send({
         success: true,
-        data: { ...movie, related },
+        data: payload,
         message: 'success',
       });
     } catch (err) {
@@ -234,6 +292,7 @@ export class MovieController {
         include: { genre: true },
       });
 
+      this.clearCache();
       return res.status(201).send({
         success: true,
         data: movie,
@@ -394,6 +453,7 @@ export class MovieController {
         include: { genre: true },
       });
 
+      this.clearCache();
       return res.status(200).send({
         success: true,
         data: movie,
@@ -445,6 +505,7 @@ export class MovieController {
 
       await this.db.movie.delete({ where: { id: movieId } });
 
+      this.clearCache();
       return res.status(200).send({
         success: true,
         data: null,
@@ -460,9 +521,19 @@ export class MovieController {
 
   public async getGenres(_req: Request, res: Response): Promise<Response> {
     try {
+      const cacheKey = 'genres:all';
+      const cached = this.readCache<unknown[]>(cacheKey);
+      res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+      if (cached) {
+        return res
+          .status(200)
+          .send({ success: true, data: cached, message: 'success' });
+      }
+
       const genres = await this.db.genre.findMany({
         orderBy: { name: 'asc' },
       });
+      this.writeCache(cacheKey, genres);
       return res
         .status(200)
         .send({ success: true, data: genres, message: 'success' });
@@ -485,6 +556,7 @@ export class MovieController {
       }
 
       const genre = await this.db.genre.create({ data: { name } });
+      this.clearCache();
       return res.status(201).send({
         success: true,
         data: genre,
@@ -525,6 +597,7 @@ export class MovieController {
       }
 
       await this.db.movieView.create({ data: { movieId } });
+      this.dataCache.delete('movies:trending');
       return res.status(201).send({ success: true, message: 'View recorded' });
     } catch (err) {
       console.error('Record view error:', err);
@@ -536,6 +609,18 @@ export class MovieController {
 
   public async getTrending(_req: Request, res: Response): Promise<Response> {
     try {
+      const cacheKey = 'movies:trending';
+      const cached = this.readCache<MovieRecord[]>(cacheKey);
+      res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=300');
+      if (cached) {
+        return res.status(200).send({
+          success: true,
+          data: cached,
+          message:
+            cached.length === 0 ? 'No trending movies yet' : 'success',
+        });
+      }
+
       const twoMonthsAgo = new Date();
       twoMonthsAgo.setMonth(twoMonthsAgo.getMonth() - 2);
 
@@ -548,6 +633,7 @@ export class MovieController {
       });
 
       if (viewCounts.length === 0) {
+        this.writeCache(cacheKey, []);
         return res.status(200).send({
           success: true,
           data: [],
@@ -571,6 +657,7 @@ export class MovieController {
         .map((m) => ({ ...m, viewCount: viewCountMap.get(m.id) || 0 }))
         .sort((a, b) => b.viewCount - a.viewCount);
 
+      this.writeCache(cacheKey, sortedMovies);
       return res
         .status(200)
         .send({ success: true, data: sortedMovies, message: 'success' });

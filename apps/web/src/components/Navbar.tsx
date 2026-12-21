@@ -199,7 +199,7 @@ const Navbar: React.FC = () => {
                       exit={{ opacity: 0, y: 10, scale: 0.95 }}
                       className="absolute right-0 mt-4 w-56 glass-dark bg-brand-dark/60 backdrop-blur-2xl rounded-2xl border border-white/10 shadow-2xl overflow-hidden py-2"
                     >
-                      <div className="px-5 py-3 border-b border-white/10">
+                      <div className="px-5 pt-3 pb-1">
                         <p className="text-xs font-semibold text-white/50 uppercase tracking-widest">
                           Username
                         </p>
@@ -253,40 +253,49 @@ const Navbar: React.FC = () => {
         {isMobileMenuOpen && (
           <>
             <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="fixed inset-0 z-40 bg-black/40 backdrop-blur-xs md:hidden"
+            />
+            <motion.div
               initial={{ x: -40, opacity: 0 }}
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: -40, opacity: 0 }}
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
               style={{ willChange: 'transform, opacity' }}
-              className="fixed top-0 left-0 h-full w-65 z-50 md:hidden
+              className="fixed top-0 left-0 h-full w-64 z-50 md:hidden
   bg-[#020617]/90 backdrop-blur-2xl border-r border-white/10
-  shadow-2xl px-6 py-8"
+  shadow-2xl px-6 py-5 flex flex-col"
             >
               {/* HEADER */}
               <div className="flex items-center justify-between">
                 <Link
                   href="/"
-                  className="flex items-center gap-2.5 text-white font-semibold tracking-tight"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex items-center gap-2.5 text-lg font-semibold tracking-tight text-white cursor-pointer"
                 >
                   <BrandMark size="sm" />
                   Flicks
                 </Link>
                 <button
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="p-2 text-gray-400 hover:text-white hover:bg-white/10 rounded-lg"
+                  className="p-1.5 text-gray-400 hover:text-white hover:bg-white/10 rounded-full transition-colors cursor-pointer"
                 >
-                  <LuX size={20} />
+                  <LuX size={18} />
                 </button>
               </div>
 
               {/* MENU */}
-              <div className="flex flex-col gap-6 text-white mt-8">
+              <div className="flex flex-col items-start gap-5 mt-8">
                 <button
                   onClick={() => scrollToSection('rilis-baru', 'rilis-baru')}
-                  className={`text-left text-lg font-semibold ${
+                  className={`text-left text-sm font-semibold transition-colors cursor-pointer ${
                     activeMenu === 'rilis-baru'
                       ? 'text-purple-400'
-                      : 'hover:text-purple-400'
+                      : 'text-white/75 hover:text-white'
                   }`}
                 >
                   New Releases
@@ -295,10 +304,10 @@ const Navbar: React.FC = () => {
                 {mounted && user && myList.length > 0 && (
                   <button
                     onClick={() => scrollToSection('daftar-saya', 'daftar')}
-                    className={`text-left text-lg font-semibold ${
+                    className={`text-left text-sm font-semibold transition-colors cursor-pointer ${
                       activeMenu === 'daftar'
                         ? 'text-purple-400'
-                        : 'hover:text-purple-400'
+                        : 'text-white/75 hover:text-white'
                     }`}
                   >
                     My List
@@ -311,21 +320,18 @@ const Navbar: React.FC = () => {
                     <Link
                       href="/dashboard"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="text-left text-lg font-semibold text-purple-400 hover:text-purple-300 flex items-center gap-2"
+                      className="text-left text-sm font-semibold text-purple-400 hover:text-purple-300 flex items-center gap-2 transition-colors cursor-pointer"
                     >
-                      <LuLayoutDashboard size={20} /> Dashboard
+                      <LuLayoutDashboard size={15} /> Dashboard
                     </Link>
                   )}
 
                 {mounted && (!user || !user.subscription?.isActive) && (
-                  <div className="border-t border-white/10 pt-6 mt-2">
+                  <div className="pt-2">
                     <Link
                       href="/subscribe"
-                      className="block w-full text-center px-4 py-3
-      bg-purple-500/90 hover:bg-purple-600
-      text-white/80 rounded-full text-sm font-semibold
-      transition-all duration-300
-      shadow-lg shadow-purple-500/20 border border-white/10"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="inline-flex items-center justify-center px-3.5 py-1.5 bg-purple-500/80 hover:bg-purple-600 text-white/90 rounded-full text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
                     >
                       Subscribe
                     </Link>
@@ -335,9 +341,9 @@ const Navbar: React.FC = () => {
                 {mounted && user && (
                   <button
                     onClick={handleLogout}
-                    className="text-left text-lg font-semibold text-red-400 hover:text-red-300 flex items-center gap-2"
+                    className="text-left text-sm font-semibold text-purple-300/80 hover:text-purple-200 flex items-center gap-2 transition-colors cursor-pointer pt-1"
                   >
-                    <LuLogOut size={18} /> Sign Out
+                    <LuLogOut size={15} /> Sign Out
                   </button>
                 )}
               </div>

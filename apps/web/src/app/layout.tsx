@@ -39,6 +39,15 @@ const RootLayout: React.FC<{
       className={`${jakartaSans.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        <link rel="preconnect" href="https://www.youtube.com" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://i.ytimg.com" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://www.googlevideo.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://www.youtube.com" />
+        <link rel="dns-prefetch" href="https://i.ytimg.com" />
+        <link rel="dns-prefetch" href="https://www.googlevideo.com" />
+        <link rel="dns-prefetch" href="https://yt3.ggpht.com" />
+      </head>
       <body
         className="font-sans bg-brand-dark text-white antialiased selection:bg-purple-500/30"
         suppressHydrationWarning

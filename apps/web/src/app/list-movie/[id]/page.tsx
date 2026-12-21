@@ -30,7 +30,8 @@ const MovieDetailPage: React.FC = () => {
   const id = params?.id ?? '';
   // const router = useRouter();
   const {
-    currentMovie: movie,
+    movies,
+    currentMovie,
     myList,
     loading: storeLoading,
     getMovie,
@@ -38,6 +39,9 @@ const MovieDetailPage: React.FC = () => {
     clearCurrentMovie,
     recordMovieView,
   } = useMovieStore();
+  const cachedMovie =
+    movies.find((item) => String(item.id) === String(id)) ?? null;
+  const movie = currentMovie ?? cachedMovie;
   const user = useAuthStore((state) => state.user);
   const isSubscribed = !!user?.subscription?.isActive;
 
@@ -59,6 +63,7 @@ const MovieDetailPage: React.FC = () => {
   });
 
   const iframeRef = React.useRef<HTMLIFrameElement>(null);
+  const [loadedTrailer, setLoadedTrailer] = useState<string | null>(null);
 
   const controlVideo = (command: 'playVideo' | 'pauseVideo') => {
     if (iframeRef.current) {
@@ -102,8 +107,10 @@ const MovieDetailPage: React.FC = () => {
     }
   };
 
-  const [latchedSrc, setLatchedSrc] = useState<string | null>(null);
-  const [latchedPreviewMode, setLatchedPreviewMode] = useState<boolean>(false);
+  const [latchedTrailer, setLatchedTrailer] = useState<{
+    id: string;
+    src: string;
+  } | null>(null);
 
   // Sync image source when movie changes
   if (movie && movie.id !== prevMovieId) {
@@ -112,18 +119,13 @@ const MovieDetailPage: React.FC = () => {
     if (isPreviewMode) setIsPreviewMode(false);
   }
 
-  const currentComputedSrc = movie?.trailerId
-    ? `https://www.youtube.com/embed/${movie.trailerId}?autoplay=${isPaused ? '0' : '1'}&mute=${isMuted ? '1' : '0'}&loop=1&playlist=${movie.trailerId}&controls=0&showinfo=0&rel=0&enablejsapi=1&modestbranding=1&iv_load_policy=3`
-    : '';
-
-  if (isPreviewMode !== latchedPreviewMode) {
-    setLatchedPreviewMode(isPreviewMode);
-    setLatchedSrc(isPreviewMode ? currentComputedSrc : null);
+  const trailerKey = movie?.trailerId ?? '';
+  if (trailerKey && latchedTrailer?.id !== trailerKey) {
+    const startSrc = `https://www.youtube.com/embed/${trailerKey}?autoplay=${isPaused ? '0' : '1'}&mute=${isMuted ? '1' : '0'}&loop=1&playlist=${trailerKey}&controls=0&showinfo=0&rel=0&enablejsapi=1&modestbranding=1&iv_load_policy=3`;
+    setLatchedTrailer({ id: trailerKey, src: startSrc });
   }
 
-  const iframeSrc = isPreviewMode
-    ? latchedSrc || currentComputedSrc
-    : currentComputedSrc;
+  const stableSrc = trailerKey && latchedTrailer?.id === trailerKey ? latchedTrailer.src : '';
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -154,7 +156,15 @@ const MovieDetailPage: React.FC = () => {
     }
   }, [isModalOpen, isPreviewMode]);
 
-  if (storeLoading || !movie) {
+  if (!movie && storeLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="w-12 h-12 border-4 border-purple-600 border-t-transparent rounded-full animate-spin"></div>
+      </div>
+    );
+  }
+
+  if (!movie) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="w-12 h-12 border-4 border-purple-600 border-t-transparent rounded-full animate-spin"></div>
@@ -167,57 +177,45 @@ const MovieDetailPage: React.FC = () => {
       <Navbar />
 
       <div className="relative w-full h-[85vh] md:h-screen bg-black overflow-hidden">
-        <AnimatePresence mode="wait" initial={false}>
-          {isPreviewMode && movie.trailerId ? (
-            <motion.div
-              key="video"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 1 }}
-              className="absolute inset-0 flex items-center justify-center"
-            >
-              <div className="w-full h-full relative z-0 overflow-hidden">
-                <iframe
-                  ref={iframeRef}
-                  width="100%"
-                  height="100%"
-                  src={iframeSrc || undefined}
-                  title="YouTube video player"
-                  frameBorder="0"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  className="w-full h-full object-cover opacity-60 scale-[1.35] translate-y-[4%]"
-                ></iframe>
-              </div>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="image"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 1 }}
-              className="w-full h-full relative"
-            >
-              {imgSrc && (
-                <Image
-                  src={getImageUrl(imgSrc)}
-                  alt={movie.title}
-                  fill
-                  loading="eager"
-                  decoding="sync"
-                  className="w-full h-full object-cover opacity-50 transition-all duration-1000"
-                  referrerPolicy="no-referrer"
-                  unoptimized
-                  onError={() => {
-                    setImgSrc('');
-                  }}
-                />
-              )}
-            </motion.div>
+        <div className="w-full h-full relative">
+          {imgSrc && (
+            <Image
+              src={getImageUrl(imgSrc)}
+              alt={movie.title}
+              fill
+              loading="eager"
+              decoding="sync"
+              className="w-full h-full object-cover opacity-50 transition-all duration-500"
+              referrerPolicy="no-referrer"
+              unoptimized
+              onError={() => {
+                setImgSrc('');
+              }}
+            />
           )}
-        </AnimatePresence>
+          {movie.trailerId && !isModalOpen && (
+            <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+              <iframe
+                key={movie.trailerId}
+                ref={iframeRef}
+                width="100%"
+                height="100%"
+                src={stableSrc || undefined}
+                title="YouTube video player"
+                frameBorder="0"
+                loading="eager"
+                onLoad={() => setLoadedTrailer(movie.trailerId)}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className={`w-full h-full object-cover scale-[1.35] translate-y-[4%] transition-opacity duration-500 ${
+                  isPreviewMode && loadedTrailer === movie.trailerId
+                    ? 'opacity-60'
+                    : 'opacity-0'
+                }`}
+              ></iframe>
+            </div>
+          )}
+        </div>
 
         <div className="absolute inset-0 bg-linear-to-t from-brand-dark via-transparent to-transparent" />
 
@@ -396,9 +394,9 @@ const MovieDetailPage: React.FC = () => {
         </div>
 
         {/* Related Movies Section */}
-        {movie.related && movie.related.length > 0 && (
+        {currentMovie?.related && currentMovie.related.length > 0 && (
           <div className="border-t border-white/5 pt-26">
-            <MovieRow title="Related Movies" movies={movie.related} />
+            <MovieRow title="Related Movies" movies={currentMovie.related} />
           </div>
         )}
       </div>
