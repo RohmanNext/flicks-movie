@@ -1,6 +1,10 @@
+const fs = require('fs');
 const path = require('path');
 
 /** @type {import('next').NextConfig} */
+const apiDistEntry = path.resolve(__dirname, '../api/dist/index.js');
+const apiStubEntry = path.resolve(__dirname, './src/lib/apiStub.ts');
+
 const configuredBackendUrl = (
   process.env.BACKEND_URL ||
   process.env.NEXT_PUBLIC_BACKEND_URL ||
@@ -40,6 +44,13 @@ const nextConfig = {
   },
   serverExternalPackages: backendExternalPackages,
   webpack: (config, { isServer }) => {
+    config.resolve = config.resolve || {};
+    config.resolve.alias = {
+      ...(config.resolve.alias || {}),
+      'flicks-api-dist': fs.existsSync(apiDistEntry)
+        ? apiDistEntry
+        : apiStubEntry,
+    };
     if (isServer) {
       config.externals = config.externals || [];
       config.externals.push(

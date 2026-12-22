@@ -1,13 +1,6 @@
-import type { IncomingMessage, ServerResponse } from 'http';
-
-export type ExpressHandler = (
-  req: IncomingMessage,
-  res: ServerResponse,
-) => void;
-
-declare global {
-  var __non_webpack_require__: NodeRequire | undefined;
+declare module 'flicks-api-dist' {
+  import type { IncomingMessage, ServerResponse } from 'http';
+  type ExpressHandler = (req: IncomingMessage, res: ServerResponse) => void;
+  const app: ExpressHandler;
+  export default app;
 }
-
-export {};
-
