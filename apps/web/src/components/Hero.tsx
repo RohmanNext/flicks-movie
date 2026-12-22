@@ -21,13 +21,7 @@ type HeroProps = {
 const Hero: React.FC<HeroProps> = ({ movies }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPreviewMode, setIsPreviewMode] = useState(false);
-  const [isMuted, setIsMuted] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('hero-video-muted');
-      return saved === 'true';
-    }
-    return true;
-  });
+  const [isMuted, setIsMuted] = useState(true);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
@@ -37,12 +31,14 @@ const Hero: React.FC<HeroProps> = ({ movies }) => {
   const heroRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [loadedTrailer, setLoadedTrailer] = useState<string | null>(null);
-  const [latchedMute, setLatchedMute] = useState(true);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       setMounted(true);
-      setLatchedMute(isMuted);
+      const saved = localStorage.getItem('hero-video-muted');
+      if (saved === 'false') {
+        setIsMuted(false);
+      }
     });
     return () => cancelAnimationFrame(frame);
   }, []);
@@ -155,7 +151,7 @@ const Hero: React.FC<HeroProps> = ({ movies }) => {
 
   if (!movie) {
     return (
-      <div className="relative h-[70vh] sm:h-[80vh] md:h-[90vh] lg:h-[96vh] w-full bg-white/2 flex flex-col items-center justify-center text-white/25 text-xs font-semibold uppercase tracking-widest border-b border-white/5 backdrop-blur-xl">
+      <div className="relative h-[70vh] sm:h-[80vh] md:h-[90vh] lg:h-[96vh] w-full bg-white/2 flex flex-col items-center justify-center text-white/25 text-xs font-semibold uppercase tracking-widest backdrop-blur-xl">
         <LuFilm size={28} className="mb-3 opacity-60" />
         No Data
       </div>
@@ -200,12 +196,12 @@ const Hero: React.FC<HeroProps> = ({ movies }) => {
             ) : (
               <div className="w-full h-full bg-white/5" />
             )}
-            {movie.trailerId && isHeroVisible && !isModalOpen && (
+            {isPreviewMode && movie.trailerId && isHeroVisible && !isModalOpen && (
               <iframe
                 key={movie.trailerId}
                 ref={iframeRef}
                 src={`https://www.youtube.com/embed/${movie.trailerId}?autoplay=1&mute=${
-                  latchedMute ? 1 : 0
+                  isMuted ? 1 : 0
                 }&controls=0&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&playsinline=1&fs=0&enablejsapi=1&loop=1&playlist=${
                   movie.trailerId
                 }`}
@@ -214,7 +210,7 @@ const Hero: React.FC<HeroProps> = ({ movies }) => {
                 loading="eager"
                 onLoad={() => setLoadedTrailer(movie.trailerId)}
                 className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[max(100%,177.78vh)] h-[max(120%,56.25vw)] min-w-full min-h-[calc(100%+240px)] scale-[1.15] pointer-events-none transition-opacity duration-500 ${
-                  isPreviewMode && loadedTrailer === movie.trailerId
+                  loadedTrailer === movie.trailerId
                     ? 'opacity-100'
                     : 'opacity-0'
                 }`}

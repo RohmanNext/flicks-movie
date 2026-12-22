@@ -58,8 +58,8 @@ const MovieDetailPage: React.FC = () => {
   });
   const [isMuted, setIsMuted] = useState(() => {
     if (typeof window !== 'undefined')
-      return localStorage.getItem('movie_isMuted') === 'true';
-    return false;
+      return localStorage.getItem('movie_isMuted') !== 'false';
+    return true;
   });
 
   const iframeRef = React.useRef<HTMLIFrameElement>(null);
@@ -193,7 +193,7 @@ const MovieDetailPage: React.FC = () => {
               }}
             />
           )}
-          {movie.trailerId && !isModalOpen && (
+          {isPreviewMode && movie.trailerId && !isModalOpen && (
             <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
               <iframe
                 key={movie.trailerId}
@@ -208,7 +208,7 @@ const MovieDetailPage: React.FC = () => {
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
                 className={`w-full h-full object-cover scale-[1.35] translate-y-[4%] transition-opacity duration-500 ${
-                  isPreviewMode && loadedTrailer === movie.trailerId
+                  loadedTrailer === movie.trailerId
                     ? 'opacity-60'
                     : 'opacity-0'
                 }`}
@@ -395,7 +395,7 @@ const MovieDetailPage: React.FC = () => {
 
         {/* Related Movies Section */}
         {currentMovie?.related && currentMovie.related.length > 0 && (
-          <div className="border-t border-white/5 pt-26">
+          <div className="pt-26">
             <MovieRow title="Related Movies" movies={currentMovie.related} />
           </div>
         )}
